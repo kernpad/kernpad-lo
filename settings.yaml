@@ -1,0 +1,475 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: kernpad-lo-setting
+spec:
+  forms:
+    - group: basic
+      label: 基础
+      formSchema:
+        - $formkit: text
+          name: logo_text
+          label: 导航栏 Logo 文字
+          value: "kernpad"
+          help: 留空则使用站点标题
+        - $formkit: radio
+          name: container_width
+          label: 内容区宽度
+          value: "1200px"
+          options:
+            - label: 紧凑 1000px
+              value: "1000px"
+            - label: 标准 1200px
+              value: "1200px"
+            - label: 宽屏 1440px
+              value: "1440px"
+          help: 紧凑适合纯文字博客；宽屏适合作品集与图文混排
+        - $formkit: switch
+          name: show_sidebar
+          label: 文章列表显示侧边栏
+          value: true
+        - $formkit: select
+          name: card_style
+          label: 文章卡片样式
+          value: "grid"
+          options:
+            - label: 网格（封面在上）
+              value: "grid"
+            - label: 横向列表（左侧封面）
+              value: "list"
+            - label: 紧凑（隐藏封面）
+              value: "compact"
+          help: 网格适合图文并重；横向列表适合长标题；紧凑适合信息密度优先
+        - $formkit: attachment
+          name: share_image
+          label: 默认分享封面
+          width: 12rem
+          aspectRatio: 1200/630
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+          value: ""
+          help: 用于首页及未设置封面的内容；留空使用主题内置 1200×630 封面
+        - $formkit: attachment
+          name: dark_logo
+          label: 深色模式 Logo
+          width: 12rem
+          aspectRatio: 1/1
+          accepts:
+            - "image/png"
+            - "image/svg+xml"
+            - "image/webp"
+          value: ""
+          help: 可选；深色模式下替换站点 Logo，留空则始终使用站点 Logo
+
+    - group: color
+      label: 配色
+      formSchema:
+        - $formkit: radio
+          name: color_scheme
+          label: 默认配色
+          value: dark
+          options:
+            - label: 深色
+              value: dark
+            - label: 浅色
+              value: light
+            - label: 跟随系统
+              value: system
+          help: 访客手动切换后会保存在本地，优先于这里的默认值
+        - $formkit: color
+          name: primary
+          label: 主题强调色
+          value: "#00ffa3"
+        - $formkit: color
+          name: accent
+          label: 辅助强调色
+          value: "#6c5cff"
+        - $formkit: code
+          name: custom_css
+          label: 自定义 CSS
+          language: css
+          value: ""
+          help: 会附加到主题样式之后
+
+    - group: typography
+      label: 排版
+      formSchema:
+        - $formkit: select
+          name: font_size
+          label: 正文字号
+          value: "16px"
+          options:
+            - label: 小 (15px)
+              value: "15px"
+            - label: 标准 (16px)
+              value: "16px"
+            - label: 大 (17px)
+              value: "17px"
+          help: 正文字号；移动端会按屏幕自动微调
+        - $formkit: select
+          name: line_height
+          label: 正文行距
+          value: "1.7"
+          options:
+            - label: 紧凑 (1.6)
+              value: "1.6"
+            - label: 标准 (1.7)
+              value: "1.7"
+            - label: 宽松 (1.8)
+              value: "1.8"
+          help: 行距越大越适合长文阅读
+        - $formkit: select
+          name: radius
+          label: 圆角
+          value: "14px"
+          options:
+            - label: 小 (8px)
+              value: "8px"
+            - label: 标准 (14px)
+              value: "14px"
+            - label: 大 (20px)
+              value: "20px"
+          help: 同时作用于卡片、按钮与图片容器圆角
+
+    - group: hero
+      label: 首页首屏
+      formSchema:
+        - $formkit: switch
+          name: enable
+          label: 显示首页首屏
+          value: true
+        - $formkit: text
+          name: title
+          label: 主标题
+          value: "Build the future, ship today."
+        - $formkit: textarea
+          name: subtitle
+          label: 副标题
+          value: "一个暗色科技感的 Halo 综合主题，覆盖博客、作品集、文档中心与内容门户。"
+        - $formkit: attachment
+          name: background
+          label: 背景图
+          width: 12rem
+          aspectRatio: 21/9
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+          value: ""
+        - $formkit: text
+          name: primary_text
+          label: 主按钮文字
+          value: "开始阅读"
+        - $formkit: text
+          name: primary_url
+          label: 主按钮链接
+          value: "/archives"
+          help: 选择下方独立页面后，将优先使用页面的固定链接
+        - $formkit: singlePageSelect
+          name: primary_page
+          label: 主按钮目标页面
+          value: ""
+          help: 可选；选择独立页面后覆盖主按钮链接
+        - $formkit: text
+          name: secondary_text
+          label: 副按钮文字
+          value: "了解更多"
+        - $formkit: text
+          name: secondary_url
+          label: 副按钮链接
+          value: "/about"
+
+    - group: home
+      label: 首页模块
+      formSchema:
+        - $formkit: checkbox
+          name: module_order
+          label: 首页模块与顺序
+          value:
+            - featured
+            - latest
+            - categories
+            - stats
+          options:
+            - label: 精选文章
+              value: featured
+            - label: 最新文章
+              value: latest
+            - label: 分类导航
+              value: categories
+            - label: 站点统计
+              value: stats
+            - label: 随机推荐
+              value: random
+          help: 勾选要显示的模块；排序按选项顺序渲染，取消勾选即隐藏
+        - $formkit: postSelect
+          name: featured_post
+          label: 置顶展示文章
+          value: ""
+          help: 可选；选择一篇文章固定展示在精选模块首位
+
+    - group: sidebar
+      label: 文章侧栏
+      formSchema:
+        - $formkit: switch
+          name: show_random
+          label: 显示「随便看看」
+          value: true
+        - $formkit: switch
+          name: show_comments
+          label: 显示最新评论
+          value: true
+        - $formkit: switch
+          name: show_tags
+          label: 显示标签云
+          value: true
+
+    - group: showcase
+      label: 作品集 / 产品
+      formSchema:
+        - $formkit: switch
+          name: enable
+          label: 显示作品集模块
+          value: true
+        - $formkit: text
+          name: title
+          label: 模块标题
+          value: "精选作品"
+        - $formkit: text
+          name: subtitle
+          label: 模块副标题
+          value: "Featured Projects"
+        - $formkit: array
+          name: cards
+          label: 作品卡片
+          value: []
+          addLabel: 添加卡片
+          children:
+            - $formkit: attachment
+              name: image
+              label: 封面图
+              width: 10rem
+              aspectRatio: 16/9
+              accepts:
+                - "image/png"
+                - "image/jpeg"
+                - "image/webp"
+              value: ""
+            - $formkit: text
+              name: title
+              label: 标题
+              value: ""
+            - $formkit: textarea
+              name: description
+              label: 描述
+              value: ""
+            - $formkit: text
+              name: tags
+              label: 标签（逗号分隔）
+              value: ""
+            - $formkit: text
+              name: link
+              label: 跳转链接
+              value: ""
+
+    - group: shop
+      label: 商城（商城版）
+      formSchema:
+        - $formkit: switch
+          name: enable_home
+          label: 首页显示精选商品
+          value: false
+          help: 需要 Halo 商城版 2.27+；商品通过 Console 商城模块发布
+        - $formkit: switch
+          name: show_in_nav
+          label: 显示商城与购物车入口
+          help: 同时控制页头导航、购物车按钮和页脚商城 / 购物车链接
+          value: false
+        - $formkit: text
+          name: title
+          label: 模块标题
+          value: "精选商品"
+        - $formkit: text
+          name: subtitle
+          label: 模块副标题
+          value: "Featured Products"
+
+    - group: docs
+      label: 文档中心
+      formSchema:
+        - $formkit: switch
+          name: enable
+          label: 显示文档中心入口
+          value: false
+        - $formkit: text
+          name: title
+          label: 模块标题
+          value: "文档中心"
+        - $formkit: text
+          name: subtitle
+          label: 模块副标题
+          value: "Documentation"
+        - $formkit: categorySelect
+          name: category
+          label: 文档根分类
+          value: ""
+          help: 选择一个分类作为文档中心，其下子分类与文章会渲染为文档目录
+
+    - group: reward
+      label: 文章打赏
+      formSchema:
+        - $formkit: switch
+          name: enable
+          label: 开启文章打赏
+          value: true
+        - $formkit: text
+          name: title
+          label: 打赏标题
+          value: "如果文章对你有帮助"
+        - $formkit: text
+          name: description
+          label: 打赏描述
+          value: "扫码请作者喝杯咖啡 ☕"
+        - $formkit: attachment
+          name: wechat
+          label: 微信收款码
+          width: 8rem
+          aspectRatio: 1/1
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+          value: ""
+        - $formkit: attachment
+          name: alipay
+          label: 支付宝收款码
+          width: 8rem
+          aspectRatio: 1/1
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+          value: ""
+
+    - group: post
+      label: 文章
+      formSchema:
+        - $formkit: switch
+          name: show_toc
+          label: 文章详情显示目录
+          value: true
+        - $formkit: switch
+          name: show_prev_next
+          label: 显示上一篇 / 下一篇
+          value: true
+        - $formkit: switch
+          name: show_related
+          label: 显示相关文章
+          value: true
+        - $formkit: switch
+          name: show_author
+          label: 文章末尾显示作者卡片
+          value: true
+
+    - group: seo
+      label: SEO
+      formSchema:
+        - $formkit: switch
+          name: enable_metadata
+          label: 输出 canonical / Open Graph / Twitter 标签
+          value: true
+          help: Halo 已自动输出 description，主题不会重复输出
+        - $formkit: switch
+          name: enable_structured_data
+          label: 输出 JSON-LD 结构化数据
+          value: true
+          help: 文章与商品详情页会输出 Article / Product 结构化数据
+
+    - group: footer
+      label: 页脚
+      formSchema:
+        - $formkit: array
+          name: links
+          label: 快捷链接
+          value: []
+          addLabel: 添加链接
+          children:
+            - $formkit: text
+              name: name
+              label: 链接名称
+              value: ""
+            - $formkit: text
+              name: url
+              label: 链接地址
+              value: ""
+        - $formkit: menuSelect
+          name: menu
+          label: 页脚菜单
+          value: ""
+          help: 可选；从导航菜单中选择一个作为页脚链接
+        - $formkit: switch
+          name: show_pages
+          label: 页脚列出独立页面
+          value: false
+          help: 自动列出已发布的独立页面，最多 6 个
+        - $formkit: switch
+          name: show_stats
+          label: 页脚显示站点统计
+          value: false
+          help: 显示访问、文章与评论数量
+        - $formkit: textarea
+          name: html
+          label: 页脚自定义内容（支持 HTML）
+          value: ""
+          help: 可选；普通导航链接建议使用上方的快捷链接，无需填写 HTML
+        - $formkit: text
+          name: icp
+          label: ICP 备案号
+          value: ""
+          help: 填写后自动添加图标并链接至工信部备案系统
+        - $formkit: attachment
+          name: icp_icon
+          label: ICP 备案图标
+          width: 8rem
+          aspectRatio: 1/1
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+            - "image/svg+xml"
+          value: ""
+          help: 可选；上传后替换默认图标，清空则恢复默认
+        - $formkit: text
+          name: police
+          label: 公安备案号
+          value: ""
+          help: 填写后自动提取数字编号并链接至公安备案查询页
+        - $formkit: attachment
+          name: police_icon
+          label: 公安备案图标
+          width: 8rem
+          aspectRatio: 1/1
+          accepts:
+            - "image/png"
+            - "image/jpeg"
+            - "image/webp"
+            - "image/svg+xml"
+          value: ""
+          help: 可选；上传后替换默认图标，清空则恢复默认
+        - $formkit: text
+          name: copyright
+          label: 版权文字
+          value: "© ${year} kernpad"
+          help: 使用 ${year} 自动替换为当前年份
+        - $formkit: switch
+          name: show_powered_by_halo
+          label: 显示 Powered by Halo
+          value: true
+          help: 关闭后隐藏“Powered by Halo”，不影响主题署名
+        - $formkit: switch
+          name: show_theme_credit
+          label: 显示 kernpad-lo 主题署名
+          value: true
+          help: 关闭后隐藏“kernpad-lo”，不影响 Powered by Halo

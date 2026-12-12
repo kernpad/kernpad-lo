@@ -1,0 +1,41 @@
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: kernpad-lo-menu-item-icon
+spec:
+  targetRef:
+    group: menu.halo.run
+    kind: MenuItem
+  formSchema:
+    - $formkit: textarea
+      name: icon
+      label: 菜单图标（SVG）
+      value: ""
+      help: 粘贴内联 SVG 代码，主题会以 16×16 尺寸渲染；留空则不显示图标
+---
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: kernpad-lo-post-options
+spec:
+  targetRef:
+    group: content.halo.run
+    kind: Post
+  formSchema:
+    - $formkit: select
+      name: layout
+      label: 页面布局
+      value: default
+      options:
+        - label: 默认（带侧栏）
+          value: default
+        - label: 宽屏（无侧栏）
+          value: wide
+    - $formkit: switch
+      name: hide_cover
+      label: 隐藏封面
+      value: false
+    - $formkit: switch
+      name: hide_toc
+      label: 隐藏本文目录
+      value: false

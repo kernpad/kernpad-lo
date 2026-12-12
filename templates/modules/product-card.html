@@ -1,0 +1,30 @@
+<article class="home-product-card" th:fragment="card(product)" xmlns:th="https://www.thymeleaf.org">
+  <a class="home-product-cover" th:href="@{${product.permalink}}" th:title="${product.title}">
+    <img
+      th:if="${not #strings.isEmpty(product.coverImageUrl)}"
+      th:src="${product.coverImageUrl}"
+      th:alt="${product.title}"
+      loading="lazy"
+    />
+    <span class="home-product-placeholder" th:unless="${not #strings.isEmpty(product.coverImageUrl)}" aria-hidden="true">SHOP</span>
+  </a>
+  <div class="home-product-body">
+    <h3 class="home-product-title">
+      <a th:href="@{${product.permalink}}" th:text="${product.title}"></a>
+    </h3>
+    <p class="home-product-description" th:if="${not #strings.isEmpty(product.description)}" th:text="${product.description}"></p>
+    <div class="home-product-foot">
+      <div class="home-product-price" th:if="${product.minPrice != null}">
+        <span class="home-product-currency">¥</span>
+        <strong th:text="${#numbers.formatDecimal(product.minPrice, 1, 2)}"></strong>
+        <span class="home-product-price-from" th:if="${product.maxPrice != null and product.maxPrice > product.minPrice}">起</span>
+        <del
+          th:if="${product.minOriginalPrice != null and product.minOriginalPrice > product.minPrice}"
+          th:text="|¥${#numbers.formatDecimal(product.minOriginalPrice, 1, 2)}|"
+        ></del>
+      </div>
+      <span class="home-product-price is-muted" th:unless="${product.minPrice != null}">查看详情</span>
+      <a class="home-product-more" th:href="@{${product.permalink}}" aria-label="查看商品">查看 →</a>
+    </div>
+  </div>
+</article>

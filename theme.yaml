@@ -1,0 +1,42 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: kernpad-lo
+spec:
+  displayName: Kernpad LO
+  author:
+    name: kernpad
+    website: "https://cxsl.top"
+  description: 暗色科技感综合主题：博客、作品集、文档、全站搜索、SEO 与无障碍体验，支持 Halo 商城版 2.27。
+  homepage: "https://cxsl.top"
+  settingName: "kernpad-lo-setting"
+  configMapName: "kernpad-lo-configMap"
+  customTemplates:
+    category:
+      - name: 文档中心
+        description: 文档风格的分类页，带侧边栏目录树
+        screenshot: /screenshot.png
+        file: category_documentation.html
+    post:
+      - name: 文档文章
+        description: 文档风格的文章详情页
+        screenshot: /screenshot.png
+        file: post_documentation.html
+      - name: 宽屏文章
+        description: 隐藏侧栏，正文更宽的阅读版式
+        screenshot: /screenshot-post-wide.png
+        file: post_wide.html
+    page:
+      - name: 关于页面
+        description: 突出标题与正文的关于页，适合介绍站点与作者
+        screenshot: /screenshot-page-about.png
+        file: page_about.html
+      - name: 友链
+        description: 友情链接 / 导航页面
+        screenshot: /screenshot.png
+        file: page_links.html
+  version: "1.0.0"
+  requires: ">=2.26.0"
+  license:
+    - name: "GPL-3.0"
+      url: "https://www.gnu.org/licenses/gpl-3.0.html"

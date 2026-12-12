@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="#{error.500.title} + ' · ' + ${site.title}"></title>
+    <meta name="robots" content="noindex,nofollow" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      statusCode=${error?.status ?: 500},
+      errorTitle=${#strings.isEmpty(error?.title) ? 'INTERNAL SERVER ERROR' : error.title},
+      errorDetail=${#strings.isEmpty(error?.detail) ? #messages.msg('error.500.detail') : error.detail}
+    "
+  >
+    <section class="error-page">
+      <div class="error-code" aria-hidden="true" th:text="${statusCode}">500</div>
+      <p class="error-eyebrow" th:text="${errorTitle}">INTERNAL SERVER ERROR</p>
+      <h1 th:text="#{error.500.heading}">服务器暂时无法完成这个请求</h1>
+      <p class="error-description" th:text="${errorDetail}">服务器处理请求时遇到了问题，请稍后重试。</p>
+      <div class="error-actions">
+        <a class="btn btn-primary" th:href="@{/}" th:text="#{error.backHome}">返回首页</a>
+        <a class="btn btn-ghost" th:href="@{${site.routes.archivesUri}}" th:text="#{error.browse}">浏览文章</a>
+      </div>
+    </section>
+  </th:block>
+</html>

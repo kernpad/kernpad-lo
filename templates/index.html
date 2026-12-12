@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block
+    th:fragment="head"
+    th:with="
+      defaultShareImage=@{/assets/img/share-cover.png},
+      siteBase=${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},
+      homeDescription=${not #strings.isEmpty(site.seo?.description) ? site.seo.description : (not #strings.isEmpty(site.subtitle) ? site.subtitle : theme.config.hero?.subtitle)},
+      shareImage=${not #strings.isEmpty(theme.config.basic?.share_image) ? theme.config.basic.share_image : defaultShareImage},
+      shareImageUrl=${#strings.startsWith(shareImage, 'http') ? shareImage : siteBase + (#strings.startsWith(shareImage, '/') ? shareImage : '/' + shareImage)}
+    "
+  >
+    <title th:text="${#strings.isEmpty(site.subtitle)} ? ${site.title} : (${site.title} + ' · ' + ${site.subtitle})"></title>
+    <th:block th:if="${theme.config.seo?.enable_metadata != false}">
+      <link rel="canonical" th:href="${siteBase}" />
+      <meta name="description" th:if="${#strings.isEmpty(site.seo?.description) and not #strings.isEmpty(homeDescription)}" th:content="${homeDescription}" />
+      <meta property="og:url" th:content="${siteBase}" />
+      <meta property="og:site_name" th:content="${site.title}" />
+      <meta property="og:title" th:content="${site.title}" />
+      <meta property="og:type" content="website" />
+      <meta property="og:description" th:if="${not #strings.isEmpty(homeDescription)}" th:content="${homeDescription}" />
+      <meta property="og:image" th:if="${not #strings.isEmpty(shareImage)}" th:content="${shareImageUrl}" />
+      <meta property="og:image:width" th:if="${shareImage == defaultShareImage}" content="1200" />
+      <meta property="og:image:height" th:if="${shareImage == defaultShareImage}" content="630" />
+      <meta property="og:image:alt" th:if="${not #strings.isEmpty(shareImage)}" th:content="${site.title}" />
+      <meta name="twitter:card" th:content="${not #strings.isEmpty(shareImage) ? 'summary_large_image' : 'summary'}" />
+      <meta name="twitter:title" th:content="${site.title}" />
+      <meta name="twitter:description" th:if="${not #strings.isEmpty(homeDescription)}" th:content="${homeDescription}" />
+      <meta name="twitter:image" th:if="${not #strings.isEmpty(shareImage)}" th:content="${shareImageUrl}" />
+    </th:block>
+  </th:block>
+
+  <th:block th:fragment="content">
+    <!-- Hero -->
+    <section
+      class="hero"
+      th:if="${theme.config.hero?.enable}"
+      th:with="primaryPage=${not #strings.isEmpty(theme.config.hero?.primary_page) ? singlePageFinder.getByName(theme.config.hero.primary_page) : null}"
+    >
+      <div
+        class="hero-bg"
+        th:style="${not #strings.isEmpty(theme.config.hero?.background)} ? ('background-image:url(' + ${theme.config.hero.background} + ')') : ''"
+      ></div>
+      <div class="container hero-inner">
+        <p class="hero-eyebrow">
+          <span class="pulse-dot"></span>
+          <span th:text="${site.subtitle}" th:if="${not #strings.isEmpty(site.subtitle)}">Welcome</span>
+        </p>
+        <h1 class="hero-title" th:text="${theme.config.hero?.title ?: site.title}"></h1>
+        <p class="hero-subtitle" th:text="${theme.config.hero?.subtitle}" th:if="${not #strings.isEmpty(theme.config.hero?.subtitle)}"></p>
+        <div class="hero-actions">
+          <a
+            class="btn btn-primary"
+            th:if="${primaryPage != null or not #strings.isEmpty(theme.config.hero?.primary_url)}"
+            th:href="${primaryPage != null ? primaryPage.status.permalink : theme.config.hero.primary_url}"
+            th:text="${theme.config.hero?.primary_text ?: '开始阅读'}"
+          ></a>
+          <a
+            class="btn btn-ghost"
+            th:if="${not #strings.isEmpty(theme.config.hero?.secondary_url)}"
+            th:href="${theme.config.hero.secondary_url}"
+            th:text="${theme.config.hero?.secondary_text ?: '了解更多'}"
+          ></a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container page-container">
+      <!-- Showcase / Portfolio -->
+      <section class="section showcase" th:if="${theme.config.showcase?.enable and not #lists.isEmpty(theme.config.showcase?.cards)}">
+        <header class="section-head">
+          <h2 class="section-title" th:text="${theme.config.showcase?.title ?: '精选作品'}"></h2>
+          <p class="section-sub" th:text="${theme.config.showcase?.subtitle}" th:if="${not #strings.isEmpty(theme.config.showcase?.subtitle)}"></p>
+        </header>
+        <div class="showcase-grid">
+          <a
+            class="showcase-card"
+            th:each="card : ${theme.config.showcase.cards}"
+            th:href="${card.link ?: '#'}"
+            th:if="${not #strings.isEmpty(card.title)}"
+          >
+            <div class="showcase-cover" th:if="${not #strings.isEmpty(card.image)}">
+              <img th:src="${card.image}" th:alt="${card.title}" loading="lazy" decoding="async" width="640" height="360" />
+            </div>
+            <div class="showcase-cover is-placeholder" th:unless="${not #strings.isEmpty(card.image)}" aria-hidden="true"></div>
+            <div class="showcase-body">
+              <h3 th:text="${card.title}"></h3>
+              <p th:if="${not #strings.isEmpty(card.description)}" th:text="${card.description}"></p>
+              <div class="showcase-tags" th:if="${not #strings.isEmpty(card.tags)}">
+                <span class="tag-chip" th:each="t : ${#strings.arraySplit(card.tags, ',')}" th:text="${#strings.trim(t)}"></span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Shop / Featured products（需要 Halo 商城版） -->
+      <th:block th:if="${theme.config.shop?.enable_home}">
+        <section
+          class="section home-shop"
+          th:with="shopProducts=${productFinder.list({page: 1, size: 6, sort: {'id,desc'}})}"
+        >
+          <header class="section-head">
+            <div>
+              <h2 class="section-title" th:text="${theme.config.shop?.title ?: '精选商品'}"></h2>
+              <p class="section-sub" th:text="${theme.config.shop?.subtitle}" th:if="${not #strings.isEmpty(theme.config.shop?.subtitle)}"></p>
+            </div>
+            <a class="section-more" th:href="@{/shop/products}">进入商城 →</a>
+          </header>
+          <div class="home-shop-grid" th:if="${not #lists.isEmpty(shopProducts.items)}">
+            <th:block th:each="product : ${shopProducts.items}">
+              <th:block th:replace="~{modules/product-card :: card(product=${product})}" />
+            </th:block>
+          </div>
+          <div class="shop-home-empty" th:if="${#lists.isEmpty(shopProducts.items)}">
+            <div>
+              <strong>商城已开通</strong>
+              <p>商品正在准备中，发布后会自动展示在这里。</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/shop/products}">浏览商城</a>
+          </div>
+        </section>
+      </th:block>
+
+      <!-- Docs entry -->
+      <section class="section docs-entry"
+        th:if="${theme.config.docs?.enable and not #strings.isEmpty(theme.config.docs?.category)}"
+        th:with="docCat=${categoryFinder.getByName(theme.config.docs.category)}">
+        <div class="docs-entry-card">
+          <div class="docs-entry-text">
+            <span class="docs-badge">DOCS</span>
+            <h2 th:text="${theme.config.docs?.title ?: '文档中心'}"></h2>
+            <p th:text="${theme.config.docs?.subtitle}" th:if="${not #strings.isEmpty(theme.config.docs?.subtitle)}"></p>
+          </div>
+          <a class="btn btn-primary" th:if="${docCat != null}" th:href="@{${docCat.status.permalink}}">进入文档 →</a>
+        </div>
+      </section>
+
+      <!-- 首页模块：module_order 控制显示与顺序 -->
+      <div class="home-modules" th:with="homeModules=${theme.config.home?.module_order}">
+      <!-- Featured / Pinned -->
+      <th:block th:if="${homeModules == null or #lists.contains(homeModules, 'featured')}" th:with="
+        featuredPost=${not #strings.isEmpty(theme.config.home?.featured_post) ? postFinder.getByName(theme.config.home.featured_post) : null},
+        pinned=${postFinder.list({page:1, size:6, pinned:true})}
+      ">
+        <section
+          class="section featured"
+          th:if="${featuredPost != null or not #lists.isEmpty(pinned.items)}"
+          th:style="${homeModules != null ? 'order:' + homeModules.indexOf('featured') : ''}"
+        >
+          <header class="section-head">
+            <h2 class="section-title" th:text="#{home.featured}">精选文章</h2>
+            <a class="section-more" th:href="@{${site.routes.archivesUri}}" th:text="#{home.all}">全部 →</a>
+          </header>
+          <div class="post-grid">
+            <th:block th:if="${featuredPost != null}">
+              <th:block th:replace="~{modules/post-card :: card(post=${featuredPost})}" />
+            </th:block>
+            <th:block th:each="post : ${pinned.items}" th:if="${featuredPost == null or post.metadata.name != featuredPost.metadata.name}">
+              <th:block th:replace="~{modules/post-card :: card(post=${post})}" />
+            </th:block>
+          </div>
+        </section>
+      </th:block>
+
+      <!-- Latest posts -->
+      <th:block th:if="${homeModules == null or #lists.contains(homeModules, 'latest')}" th:with="latest=${postFinder.list({page: (posts != null ? posts.page : 1), size: (posts != null and posts.size > 0 ? posts.size : 9), pinned: false})}">
+        <section class="section latest" th:style="${homeModules != null ? 'order:' + homeModules.indexOf('latest') : ''}">
+          <header class="section-head">
+            <h2 class="section-title" th:text="#{home.latest}">最新文章</h2>
+            <a class="section-more" th:href="@{${site.routes.archivesUri}}" th:text="#{home.archives}">归档 →</a>
+          </header>
+          <div class="post-grid" th:if="${not #lists.isEmpty(latest.items)}">
+            <th:block th:each="post : ${latest.items}">
+              <th:block th:replace="~{modules/post-card :: card(post=${post})}" />
+            </th:block>
+          </div>
+          <div class="empty-state" th:if="${#lists.isEmpty(latest.items)}">
+            <p th:text="#{post.empty}">还没有文章，去后台写第一篇吧。</p>
+          </div>
+          <th:block th:replace="~{modules/pagination :: pager(page=${posts})}" />
+        </section>
+      </th:block>
+
+      <!-- Site stats -->
+      <th:block th:if="${homeModules == null or #lists.contains(homeModules, 'stats')}" th:with="siteStats=${siteStatsFinder.getStats()}">
+        <section class="section site-stats" th:style="${homeModules != null ? 'order:' + homeModules.indexOf('stats') : ''}">
+          <header class="section-head">
+            <h2 class="section-title" th:text="#{home.stats}">站点统计</h2>
+          </header>
+          <div class="site-stats-grid">
+            <div class="site-stat">
+              <strong th:text="${siteStats.visit}">0</strong>
+              <span th:text="#{home.stat.visit}">访问</span>
+            </div>
+            <div class="site-stat">
+              <strong th:text="${siteStats.post}">0</strong>
+              <span th:text="#{home.stat.post}">文章</span>
+            </div>
+            <div class="site-stat">
+              <strong th:text="${siteStats.comment}">0</strong>
+              <span th:text="#{home.stat.comment}">评论</span>
+            </div>
+            <div class="site-stat">
+              <strong th:text="${siteStats.category}">0</strong>
+              <span th:text="#{home.stat.category}">分类</span>
+            </div>
+            <div class="site-stat">
+              <strong th:text="${siteStats.upvote}">0</strong>
+              <span th:text="#{home.stat.upvote}">点赞</span>
+            </div>
+          </div>
+        </section>
+      </th:block>
+
+      <!-- Categories -->
+      <th:block th:if="${homeModules == null or #lists.contains(homeModules, 'categories')}" th:with="cats=${categoryFinder.listAsTree()}">
+        <section class="section categories-strip" th:if="${not #lists.isEmpty(cats)}" th:style="${homeModules != null ? 'order:' + homeModules.indexOf('categories') : ''}">
+          <header class="section-head">
+            <h2 class="section-title" th:text="#{home.categories}">分类</h2>
+            <a class="section-more" th:href="@{${site.routes.categoriesUri}}" th:text="#{home.viewAll}">全部分类 →</a>
+          </header>
+          <div class="cat-chips">
+            <a class="cat-chip" th:each="cat : ${cats}" th:href="@{${cat.status.permalink}}">
+              <span th:text="${cat.spec.displayName}"></span>
+              <em th:text="${cat.postCount}"></em>
+            </a>
+          </div>
+        </section>
+      </th:block>
+
+      <!-- Random picks -->
+      <section class="section random-picks" th:if="${homeModules == null or #lists.contains(homeModules, 'random')}" th:style="${homeModules != null ? 'order:' + homeModules.indexOf('random') : ''}" th:with="randomPosts=${postFinder.random(6)}">
+        <header class="section-head">
+          <h2 class="section-title" th:text="#{home.random}">随便看看</h2>
+        </header>
+        <div class="post-grid" th:if="${not #lists.isEmpty(randomPosts)}">
+          <th:block th:each="post : ${randomPosts}">
+            <th:block th:replace="~{modules/post-card :: card(post=${post})}" />
+          </th:block>
+        </div>
+      </section>
+      </div>
+    </div>
+  </th:block>
+</html>

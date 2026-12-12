@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block
+    th:fragment="head"
+    th:with="
+      siteBase=${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},
+      siteDescription=${not #strings.isEmpty(site.seo?.description) ? site.seo.description : (not #strings.isEmpty(site.subtitle) ? site.subtitle : theme.config.hero?.subtitle)}
+    "
+  >
+    <title th:text="#{archive.title} + ' · ' + ${site.title}"></title>
+    <th:block th:if="${theme.config.seo?.enable_metadata != false}">
+      <link rel="canonical" th:href="${siteBase + site.routes.archivesUri}" />
+      <meta name="description" th:if="${not #strings.isEmpty(siteDescription)}" th:content="${siteDescription}" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" th:content="#{archive.title} + ' · ' + ${site.title}" />
+      <meta property="og:url" th:content="${siteBase + site.routes.archivesUri}" />
+    </th:block>
+  </th:block>
+
+  <th:block th:fragment="content">
+    <div class="container page-container">
+      <header class="page-header">
+        <p class="page-eyebrow" th:text="#{archive.eyebrow}">Archives</p>
+        <h1 class="page-title" th:text="#{archive.title}">文章归档</h1>
+      </header>
+
+      <div class="archives" th:if="${not #lists.isEmpty(archives.items)}">
+        <div class="archive-year" th:each="year : ${archives.items}">
+          <h2 class="archive-year-title" th:text="${year.year}"></h2>
+          <div class="archive-months">
+            <div class="archive-month" th:each="month : ${year.months}">
+              <p class="archive-month-title" th:text="#{archive.month(${month.month})}" th:if="${month.month != null}"></p>
+              <ul class="archive-list">
+                <li th:each="post : ${month.posts}">
+                  <time th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}"></time>
+                  <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="empty-state" th:if="${#lists.isEmpty(archives.items)}"><p th:text="#{archive.empty}">还没有文章。</p></div>
+
+      <th:block th:replace="~{modules/pagination :: pager(page=${archives})}" />
+    </div>
+  </th:block>
+</html>

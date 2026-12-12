@@ -1,0 +1,83 @@
+<th:block
+  xmlns:th="https://www.thymeleaf.org"
+  th:fragment="meta"
+  th:with="
+    defaultShareImage=@{/assets/img/share-cover.png},
+    siteBase=${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},
+    metaEnabled=${theme.config.seo?.enable_metadata != false},
+    dataEnabled=${theme.config.seo?.enable_structured_data != false},
+    seoTitle=${post != null ? post.spec.title : (singlePage != null ? singlePage.spec.title : (product != null ? product.title : (category != null ? category.spec.displayName : (tag != null ? tag.spec.displayName : (author != null ? author.spec.displayName : site.title)))))},
+    seoDescription=${post != null ? post.status.excerpt : (singlePage != null ? singlePage.status.excerpt : (product != null ? product.description : (category != null ? category.spec.description : (author != null ? author.spec.bio : site.seo?.description))))},
+    listingDescription=${not #strings.isEmpty(seoDescription) ? seoDescription : (not #strings.isEmpty(site.subtitle) ? site.subtitle : theme.config.hero?.subtitle)},
+    seoImage=${post != null and not #strings.isEmpty(post.spec.cover) ? post.spec.cover : (product != null and not #strings.isEmpty(product.coverImageUrl) ? product.coverImageUrl : (not #strings.isEmpty(theme.config.basic?.share_image) ? theme.config.basic.share_image : defaultShareImage))},
+    seoImageUrl=${#strings.startsWith(seoImage, 'http') ? seoImage : siteBase + (#strings.startsWith(seoImage, '/') ? seoImage : '/' + seoImage)},
+    seoPath=${post != null ? post.status.permalink : (singlePage != null ? singlePage.status.permalink : (product != null ? product.permalink : (category != null ? category.status.permalink : (tag != null ? tag.status.permalink : (author != null ? author.status.permalink : '/')))))},
+    seoUrl=${#strings.startsWith(seoPath, 'http') ? seoPath : siteBase + (#strings.startsWith(seoPath, '/') ? seoPath : '/' + seoPath)}
+  "
+>
+  <th:block th:if="${metaEnabled}">
+    <meta
+      name="description"
+      th:if="${post == null and singlePage == null and product == null and (tag != null or author != null or (category != null and #strings.isEmpty(category.spec.description))) and not #strings.isEmpty(listingDescription)}"
+      th:content="${listingDescription}"
+    />
+    <meta property="og:site_name" th:content="${site.title}" />
+    <meta property="og:title" th:content="${seoTitle}" />
+    <meta property="og:type" th:content="${post != null ? 'article' : (product != null ? 'product' : 'website')}" />
+    <meta property="og:description" th:if="${not #strings.isEmpty(seoDescription)}" th:content="${seoDescription}" />
+    <meta property="og:url" th:if="${post != null or singlePage != null or product != null or category != null or tag != null or author != null}" th:content="${seoUrl}" />
+    <meta property="og:image" th:if="${not #strings.isEmpty(seoImage)}" th:content="${seoImageUrl}" />
+    <meta property="og:image:width" th:if="${seoImage == defaultShareImage}" content="1200" />
+    <meta property="og:image:height" th:if="${seoImage == defaultShareImage}" content="630" />
+    <meta property="og:image:alt" th:if="${not #strings.isEmpty(seoImage)}" th:content="${seoTitle}" />
+    <meta name="twitter:card" th:content="${not #strings.isEmpty(seoImage) ? 'summary_large_image' : 'summary'}" />
+    <meta name="twitter:title" th:content="${seoTitle}" />
+    <meta name="twitter:description" th:if="${not #strings.isEmpty(seoDescription)}" th:content="${seoDescription}" />
+    <meta name="twitter:image" th:if="${not #strings.isEmpty(seoImage)}" th:content="${seoImageUrl}" />
+    <link rel="canonical" th:if="${post != null or singlePage != null or product != null or category != null or tag != null or author != null}" th:href="${seoUrl}" />
+  </th:block>
+
+  <script type="application/ld+json" th:if="${dataEnabled and post != null}" th:inline="javascript">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": /*[[${post.spec.title}]]*/ "",
+      "description": /*[[${post.status.excerpt}]]*/ "",
+      "url": /*[[${seoUrl}]]*/ "",
+      "image": /*[[${not #strings.isEmpty(seoImageUrl) ? seoImageUrl : null}]]*/ null,
+      "datePublished": /*[[${post.spec.publishTime?.toString()}]]*/ null,
+      "dateModified": /*[[${(post.status.lastModifyTime ?: post.spec.publishTime)?.toString()}]]*/ null,
+      "author": {
+        "@type": "Person",
+        "name": /*[[${post.owner != null ? post.owner.displayName : site.title}]]*/ ""
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": /*[[${site.title}]]*/ ""
+      }
+    }
+  </script>
+
+  <script type="application/ld+json" th:if="${dataEnabled and post != null}" th:inline="javascript">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": /*[[#{nav.home}]]*/ "首页", "item": /*[[${site.url}]]*/ "" },
+        { "@type": "ListItem", "position": 2, "name": /*[[${post.spec.title}]]*/ "", "item": /*[[${seoUrl}]]*/ "" }
+      ]
+    }
+  </script>
+
+  <script type="application/ld+json" th:if="${dataEnabled and product != null}" th:inline="javascript">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": /*[[${product.title}]]*/ "",
+      "description": /*[[${product.description}]]*/ "",
+      "url": /*[[${seoUrl}]]*/ "",
+      "image": /*[[${not #strings.isEmpty(seoImageUrl) ? seoImageUrl : null}]]*/ null
+    }
+  </script>
+
+</th:block>

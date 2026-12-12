@@ -1,0 +1,19 @@
+<ul class="menu-tree" th:fragment="tree (menuItems)" xmlns:th="https://www.thymeleaf.org">
+  <li th:each="item : ${menuItems}" th:with="itemIcon=${#annotations.get(item, 'icon')}" class="menu-item">
+    <a
+      th:href="@{${item.status.href}}"
+      th:target="${item.spec.target?.value}"
+    >
+      <span
+        class="menu-icon"
+        th:if="${not #strings.isEmpty(itemIcon)}"
+        th:utext="${itemIcon}"
+        aria-hidden="true"
+      ></span>
+      <span th:text="${item.status.displayName}"></span>
+    </a>
+    <th:block th:if="${not #lists.isEmpty(item.children)}">
+      <th:block th:replace="~{modules/menu-tree :: tree(menuItems=${item.children})}" />
+    </th:block>
+  </li>
+</ul>

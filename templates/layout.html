@@ -1,0 +1,90 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  th:lang="${#locale.toLanguageTag}"
+  xmlns:th="https://www.thymeleaf.org"
+  th:attr="data-color-default=${theme.config.color?.color_scheme ?: 'dark'},data-color-scheme=${theme.config.color?.color_scheme == 'light' ? 'light' : 'dark'},data-card-style=${theme.config.basic?.card_style ?: 'grid'}"
+  th:fragment="html (head, content)"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" th:href="${site.favicon}" th:if="${not #strings.isEmpty(site.favicon)}" />
+    <link rel="alternate" type="application/rss+xml" th:title="${site.title}" th:href="@{/feed.xml}" />
+    <link
+      rel="stylesheet"
+      th:href="@{/assets/css/style.css?v={version}(version=${theme.spec.version})}"
+    />
+    <style th:inline="text">
+      :root {
+        --kp-primary: [[${theme.config.color?.primary ?: '#00ffa3'}]];
+        --kp-accent: [[${theme.config.color?.accent ?: '#6c5cff'}]];
+        --kp-width: [[${theme.config.basic?.container_width ?: '1200px'}]];
+        --kp-font-size: [[${theme.config.typography?.font_size ?: '16px'}]];
+        --kp-line-height: [[${theme.config.typography?.line_height ?: '1.7'}]];
+        --radius: [[${theme.config.typography?.radius ?: '14px'}]];
+      }
+    </style>
+    <style th:utext="${theme.config.color?.custom_css}" th:if="${not #strings.isEmpty(theme.config.color?.custom_css)}"></style>
+    <script>
+      // 防止配色闪烁：在 CSS 加载前确定主题，并同步插件组件使用的配色标记
+      (function () {
+        try {
+          var def = document.documentElement.getAttribute('data-color-default') || 'dark';
+          var saved = localStorage.getItem('kp-theme');
+          var scheme = saved || def;
+          if (scheme === 'system') {
+            scheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', scheme);
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+        } catch (e) {}
+      })();
+    </script>
+    <title th:if="${head == null}" th:text="${site.title}"></title>
+    <th:block th:if="${head != null}">
+      <th:block th:replace="${head}" />
+    </th:block>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" th:text="#{a11y.skipToMain}">跳到主内容</a>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <th:block th:replace="~{modules/header :: header}" />
+    <main id="main" class="site-main">
+      <th:block th:replace="${content}" />
+    </main>
+    <th:block th:replace="~{modules/footer :: footer}" />
+    <halo:footer />
+    <script th:inline="javascript">
+      window.KP_I18N = {
+        navOpen: /*[[#{js.navOpen}]]*/ "打开导航",
+        navClose: /*[[#{js.navClose}]]*/ "关闭导航",
+        userMenuOpen: /*[[#{js.userMenuOpen}]]*/ "打开用户菜单",
+        userMenuClose: /*[[#{js.userMenuClose}]]*/ "关闭用户菜单",
+        avatarAlt: /*[[#{js.avatarAlt}]]*/ "{0} 的头像",
+        cartCount: /*[[#{js.cartCount}]]*/ "购物车，共 {0} 件商品",
+        cartEmpty: /*[[#{js.cartEmpty}]]*/ "购物车，当前为空",
+        tableScroll: /*[[#{js.tableScroll}]]*/ "数据表格 {0}，可横向滚动",
+        anchorLink: /*[[#{js.anchorLink}]]*/ "链接到本节",
+        wordCount: /*[[#{js.wordCount}]]*/ "{0} 字",
+        readingTime: /*[[#{js.readingTime}]]*/ "约 {0} 分钟",
+        linkCopied: /*[[#{js.linkCopied}]]*/ "链接已复制",
+        shareDone: /*[[#{js.shareDone}]]*/ "分享完成",
+        shareFallback: /*[[#{js.shareFallback}]]*/ "可使用复制链接分享",
+        linkCopiedPaste: /*[[#{js.linkCopiedPaste}]]*/ "链接已复制，可粘贴分享",
+        lightboxLabel: /*[[#{js.lightboxLabel}]]*/ "图片预览",
+        lightboxClose: /*[[#{js.lightboxClose}]]*/ "关闭图片预览",
+        viewLarge: /*[[#{js.viewLarge}]]*/ "查看大图",
+        viewLargeAlt: /*[[#{js.viewLargeAlt}]]*/ "查看大图：{0}",
+        copyCode: /*[[#{js.copyCode}]]*/ "复制代码",
+        copy: /*[[#{js.copy}]]*/ "复制",
+        copied: /*[[#{js.copied}]]*/ "已复制"
+      };
+    </script>
+    <script
+      defer
+      th:src="@{/assets/js/main.js?v={version}(version=${theme.spec.version})}"
+    ></script>
+  </body>
+</html>

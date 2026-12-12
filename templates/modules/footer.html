@@ -1,0 +1,124 @@
+<footer class="site-footer" th:fragment="footer" xmlns:th="https://www.thymeleaf.org"
+  th:with="
+    year=${#dates.year(#dates.createNow())},
+    footerMenu=${not #strings.isEmpty(theme.config.footer?.menu) ? menuFinder.getByName(theme.config.footer.menu) : null},
+    footerPages=${theme.config.footer?.show_pages ? singlePageFinder.list(1, 6).items : null},
+    siteStats=${theme.config.footer?.show_stats ? siteStatsFinder.getStats() : null}
+  ">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="footer-title">
+        <span th:text="${theme.config.basic?.logo_text ?: site.title}">kernpad</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+      </div>
+      <p class="footer-sub" th:text="${site.subtitle}" th:if="${not #strings.isEmpty(site.subtitle)}"></p>
+    </div>
+
+    <div
+      class="footer-meta"
+      th:if="${not #lists.isEmpty(theme.config.footer?.links) or not #strings.isEmpty(theme.config.footer?.html) or theme.config.shop?.show_in_nav or footerMenu != null or not #lists.isEmpty(footerPages)}"
+    >
+      <nav class="footer-nav" th:aria-label="#{a11y.footerNav}">
+        <a
+          th:each="link : ${theme.config.footer.links}"
+          th:if="${not #strings.isEmpty(link.name) and not #strings.isEmpty(link.url)}"
+          th:href="@{${link.url}}"
+          th:text="${link.name}"
+        ></a>
+        <th:block th:if="${footerMenu != null}">
+          <a
+            th:each="item : ${footerMenu.menuItems}"
+            th:href="@{${item.status.href}}"
+            th:text="${item.status.displayName}"
+            th:target="${item.spec.target?.value}"
+          ></a>
+        </th:block>
+        <a
+          th:each="pageItem : ${footerPages}"
+          th:href="@{${pageItem.status.permalink}}"
+          th:text="${pageItem.spec.title}"
+        ></a>
+        <a th:if="${theme.config.shop?.show_in_nav}" th:href="@{/shop/products}" th:text="#{nav.shop}">商城</a>
+        <a th:if="${theme.config.shop?.show_in_nav}" th:href="@{/shop/cart}" th:text="#{header.cart}">购物车</a>
+      </nav>
+      <div class="footer-custom" th:if="${not #strings.isEmpty(theme.config.footer?.html)}" th:utext="${theme.config.footer?.html}"></div>
+    </div>
+
+    <div class="footer-stats" th:if="${siteStats != null}">
+      <span><strong th:text="${siteStats.visit}">0</strong> <th:block th:text="#{home.stat.visit}">访问</th:block></span>
+      <span><strong th:text="${siteStats.post}">0</strong> <th:block th:text="#{home.stat.post}">文章</th:block></span>
+      <span><strong th:text="${siteStats.comment}">0</strong> <th:block th:text="#{home.stat.comment}">评论</th:block></span>
+    </div>
+
+    <div class="footer-bottom">
+      <div
+        class="footer-records"
+        th:if="${not #strings.isEmpty(theme.config.footer?.icp) or not #strings.isEmpty(theme.config.footer?.police)}"
+      >
+        <a
+          class="footer-record"
+          th:if="${not #strings.isEmpty(theme.config.footer?.icp)}"
+          href="https://beian.miit.gov.cn"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            class="footer-record-icon"
+            th:if="${not #strings.isEmpty(theme.config.footer?.icp_icon)}"
+            th:src="${theme.config.footer.icp_icon}"
+            alt=""
+            width="20"
+            height="20"
+          />
+          <img
+            class="footer-record-icon"
+            th:unless="${not #strings.isEmpty(theme.config.footer?.icp_icon)}"
+            th:src="@{/assets/img/icp-beian-icon.png}"
+            alt=""
+            width="20"
+            height="20"
+          />
+          <span th:text="${theme.config.footer.icp}"></span>
+        </a>
+        <a
+          class="footer-record"
+          th:if="${not #strings.isEmpty(theme.config.footer?.police)}"
+          th:href="@{https://www.beian.gov.cn/portal/registerSystemInfo(recordcode=${theme.config.footer.police.replaceAll('[^0-9]', '')})}"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            class="footer-record-icon"
+            th:if="${not #strings.isEmpty(theme.config.footer?.police_icon)}"
+            th:src="${theme.config.footer.police_icon}"
+            alt=""
+            width="20"
+            height="20"
+          />
+          <img
+            class="footer-record-icon"
+            th:unless="${not #strings.isEmpty(theme.config.footer?.police_icon)}"
+            th:src="@{/assets/img/gongan-beian-icon.png}"
+            alt=""
+            width="20"
+            height="20"
+          />
+          <span th:text="${theme.config.footer.police}"></span>
+        </a>
+      </div>
+      <span class="footer-copy" th:utext="${#strings.replace(theme.config.footer?.copyright ?: ('© ' + year + ' ' + site.title), '${year}', year)}"></span>
+      <span
+        class="footer-powered"
+        th:if="${theme.config.footer?.show_powered_by_halo != false or theme.config.footer?.show_theme_credit != false}"
+      >
+        <span th:if="${theme.config.footer?.show_powered_by_halo != false}" th:text="#{footer.poweredBy}">Powered by Halo</span>
+        <span
+          class="footer-powered-separator"
+          th:if="${theme.config.footer?.show_powered_by_halo != false and theme.config.footer?.show_theme_credit != false}"
+          aria-hidden="true"
+        > · </span>
+        <span th:if="${theme.config.footer?.show_theme_credit != false}">kernpad-lo</span>
+      </span>
+    </div>
+  </div>
+</footer>

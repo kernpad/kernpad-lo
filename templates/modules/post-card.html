@@ -1,0 +1,59 @@
+<article class="post-card" th:fragment="card(post)" xmlns:th="https://www.thymeleaf.org">
+  <a
+    class="post-card-cover"
+    th:if="${not #strings.isEmpty(post.spec.cover)}"
+    th:href="@{${post.status.permalink}}"
+    th:title="${post.spec.title}"
+  >
+    <img
+      th:src="${post.spec.cover}"
+      th:srcset="${#strings.contains(post.spec.cover, '/upload/') ? thumbnail.gen(post.spec.cover, 's') + ' 400w, ' + thumbnail.gen(post.spec.cover, 'm') + ' 800w, ' + thumbnail.gen(post.spec.cover, 'l') + ' 1200w' : null}"
+      sizes="(max-width: 640px) 100vw, 400px"
+      th:alt="${post.spec.title}"
+      loading="lazy"
+      decoding="async"
+      width="800"
+      height="450"
+    />
+  </a>
+  <div class="post-card-cover is-placeholder" th:unless="${not #strings.isEmpty(post.spec.cover)}" aria-hidden="true"></div>
+
+  <div class="post-card-body">
+    <div class="post-card-meta">
+      <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
+      <th:block th:if="${not #lists.isEmpty(post.categories)}">
+        <span class="dot">·</span>
+        <span class="meta-cats">
+          <a
+            th:each="cat,iter : ${post.categories}"
+            th:href="@{${cat.status.permalink}}"
+            th:text="${cat.spec.displayName}"
+            th:classappend="${iter.last} ? '' : 'sep'"
+          ></a>
+        </span>
+      </th:block>
+      <span class="pin" th:if="${post.spec.pinned}" th:text="#{common.pinned}">置顶</span>
+    </div>
+
+    <h2 class="post-card-title">
+      <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+    </h2>
+
+    <p class="post-card-excerpt" th:if="${not #strings.isEmpty(post.status.excerpt)}" th:text="${post.status.excerpt}"></p>
+
+    <div class="post-card-foot">
+      <div class="post-card-tags" th:if="${not #lists.isEmpty(post.tags)}">
+        <a
+          class="tag-chip"
+          th:each="tag : ${post.tags}"
+          th:href="@{${tag.status.permalink}}"
+          th:text="${tag.spec.displayName}"
+          th:style="${not #strings.isEmpty(tag.spec.color) ? 'color:' + tag.spec.color + ';border-color:' + tag.spec.color : ''}"
+        ></a>
+      </div>
+      <div class="post-card-stats">
+        <span class="stat" th:if="${post.stats != null}" th:text="#{common.readCount(${post.stats.visit})}"></span>
+      </div>
+    </div>
+  </div>
+</article>

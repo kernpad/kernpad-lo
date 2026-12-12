@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="#{error.5xx.title} + ' · ' + ${site.title}"></title>
+    <meta name="robots" content="noindex,nofollow" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      statusCode=${error?.status ?: 503},
+      errorTitle=${#strings.isEmpty(error?.title) ? 'SERVICE UNAVAILABLE' : error.title},
+      errorDetail=${#strings.isEmpty(error?.detail) ? #messages.msg('error.5xx.detail') : error.detail}
+    "
+  >
+    <section class="error-page">
+      <div class="error-code" aria-hidden="true" th:text="${statusCode}">503</div>
+      <p class="error-eyebrow" th:text="${errorTitle}">SERVICE UNAVAILABLE</p>
+      <h1 th:text="#{error.5xx.heading}">服务正在恢复中</h1>
+      <p class="error-description" th:text="${errorDetail}">服务暂不可用，请稍后重试。</p>
+      <div class="error-actions">
+        <a class="btn btn-primary" th:href="@{/}" th:text="#{error.backHome}">返回首页</a>
+        <a class="btn btn-ghost" th:href="@{${site.routes.archivesUri}}" th:text="#{error.browse}">浏览文章</a>
+      </div>
+    </section>
+  </th:block>
+</html>

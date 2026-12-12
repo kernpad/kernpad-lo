@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${tag.spec.displayName} + ' · ' + ${site.title}"></title>
+    <th:block th:replace="~{modules/seo :: meta}" />
+  </th:block>
+
+  <th:block th:fragment="content">
+    <div class="container page-container">
+      <header class="page-header">
+        <nav class="breadcrumb" th:aria-label="#{a11y.breadcrumb}">
+          <a th:href="@{/}" th:text="#{nav.home}">首页</a>
+          <span aria-hidden="true">/</span>
+          <a th:href="@{${site.routes.tagsUri}}" th:text="#{nav.tags}">标签</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" th:text="${tag.spec.displayName}"></span>
+        </nav>
+        <p class="page-eyebrow" th:text="#{nav.tags}">标签</p>
+        <h1 class="page-title" th:text="'# ' + ${tag.spec.displayName}" th:style="${not #strings.isEmpty(tag.spec.color) ? 'color:' + tag.spec.color : ''}"></h1>
+      </header>
+
+      <div class="post-grid" th:if="${not #lists.isEmpty(posts.items)}">
+        <th:block th:each="post : ${posts.items}">
+          <th:block th:replace="~{modules/post-card :: card(post=${post})}" />
+        </th:block>
+      </div>
+      <div class="empty-state" th:if="${#lists.isEmpty(posts.items)}"><p th:text="#{tag.empty}">该标签下还没有文章。</p></div>
+
+      <th:block th:replace="~{modules/pagination :: pager(page=${posts})}" />
+    </div>
+  </th:block>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${post.spec.title} + ' · ' + ${site.title}"></title>
+    <th:block th:replace="~{modules/seo :: meta}" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      wide=${#annotations.get(post, 'layout') == 'wide'},
+      hideCover=${#annotations.get(post, 'hide_cover') == 'true'},
+      hideToc=${#annotations.get(post, 'hide_toc') == 'true'},
+      crumbs=${not #lists.isEmpty(post.categories) ? categoryFinder.getBreadcrumbs(post.categories[0].metadata.name) : null},
+      showToc=${theme.config.post?.show_toc != false and not hideToc},
+      showRelated=${theme.config.post?.show_related != false},
+      tagRelated=${showRelated and not #lists.isEmpty(post.tags) ? postFinder.list({page:1, size:8, tagName: post.tags[0].metadata.name}).items : null},
+      catRelated=${showRelated and #lists.isEmpty(tagRelated) and not #lists.isEmpty(post.categories) ? postFinder.list({page:1, size:8, categoryName: post.categories[0].metadata.name}).items : null},
+      relatedBase=${not #lists.isEmpty(tagRelated) ? tagRelated : (not #lists.isEmpty(catRelated) ? catRelated : (showRelated ? postFinder.random(8) : null))},
+      cursor=${not #lists.isEmpty(post.categories) ? postFinder.cursorByCategory(post.metadata.name) : postFinder.cursor(post.metadata.name)},
+      commentEnabled=${haloCommentEnabled and (post.spec.allowComment == null or post.spec.allowComment)},
+      sidebarRandom=${theme.config.sidebar?.show_random != false ? postFinder.random(4) : null},
+      sideComments=${theme.config.sidebar?.show_comments != false and commentEnabled ? commentFinder.list({group:'content.halo.run', version:'v1alpha1', kind:'Post', name: post.metadata.name}, 1, 4) : null},
+      hasSidebar=${showToc or not #lists.isEmpty(sidebarRandom) or (theme.config.sidebar?.show_tags != false and not #lists.isEmpty(post.tags)) or (sideComments != null and not #lists.isEmpty(sideComments.items))}
+    "
+  >
+    <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+    <div class="container post-layout" th:classappend="${wide} ? ' is-wide'">
+      <article class="post-detail">
+        <header class="post-header">
+          <nav class="breadcrumb" th:aria-label="#{a11y.breadcrumb}">
+            <a th:href="@{/}" th:text="#{nav.home}">首页</a>
+            <th:block th:if="${not #lists.isEmpty(crumbs)}">
+              <span aria-hidden="true">/</span>
+              <th:block th:each="crumb,iter : ${crumbs}">
+                <a th:href="@{${crumb.status.permalink}}" th:text="${crumb.spec.displayName}"></a>
+                <span th:if="${not iter.last}" aria-hidden="true">/</span>
+              </th:block>
+            </th:block>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" th:text="${post.spec.title}"></span>
+          </nav>
+          <div class="post-cats" th:if="${not #lists.isEmpty(post.categories)}">
+            <a th:each="cat : ${post.categories}" th:href="@{${cat.status.permalink}}" th:text="${cat.spec.displayName}" class="cat-link"></a>
+          </div>
+          <h1 class="post-title" th:text="${post.spec.title}"></h1>
+          <div class="post-meta">
+            <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy年MM月dd日')}"></time>
+            <span class="dot" th:if="${post.owner != null}">·</span>
+            <a th:if="${post.owner != null}" th:href="@{${post.owner.permalink}}" th:text="${post.owner.displayName}" class="meta-author"></a>
+            <span class="dot" th:if="${post.stats != null}">·</span>
+            <span th:if="${post.stats != null}" th:text="#{common.readCount(${post.stats.visit})}"></span>
+            <span class="dot" th:if="${post.stats != null}">·</span>
+            <span th:if="${post.stats != null}" th:text="#{common.commentCount(${post.stats.comment})}"></span>
+            <span class="dot">·</span>
+            <span data-word-count th:text="#{post.wordLoading}">统计字数中</span>
+            <span class="dot">·</span>
+            <span data-reading-time th:text="#{post.readingLoading}">估算阅读时间</span>
+          </div>
+          <div class="post-cover" th:if="${not #strings.isEmpty(post.spec.cover) and not hideCover}">
+            <img
+              th:src="${post.spec.cover}"
+              th:srcset="${#strings.contains(post.spec.cover, '/upload/') ? thumbnail.gen(post.spec.cover, 'l') + ' 1200w, ' + thumbnail.gen(post.spec.cover, 'xl') + ' 1600w' : null}"
+              sizes="(max-width: 1200px) 100vw, 1100px"
+              th:alt="${post.spec.title}"
+              width="1200"
+              height="675"
+            />
+          </div>
+        </header>
+
+        <div class="article-content" th:utext="${post.content.content}"></div>
+
+        <div class="post-tags" th:if="${not #lists.isEmpty(post.tags)}">
+          <a
+            class="tag-chip"
+            th:each="tag : ${post.tags}"
+            th:href="@{${tag.status.permalink}}"
+            th:text="'# ' + ${tag.spec.displayName}"
+            th:style="${not #strings.isEmpty(tag.spec.color) ? 'color:' + tag.spec.color + ';border-color:' + tag.spec.color : ''}"
+          ></a>
+        </div>
+
+        <div class="post-share" th:aria-label="#{a11y.sharePost}">
+          <span th:text="#{post.share}">分享这篇文章</span>
+          <div class="post-share-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-share-post th:text="#{common.share}">分享</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy-link th:text="#{common.copyLink}">复制链接</button>
+          </div>
+          <span class="share-feedback" role="status" aria-live="polite"></span>
+        </div>
+
+        <!-- 打赏 -->
+        <div class="reward" th:if="${theme.config.reward?.enable}">
+          <button class="reward-btn" id="rewardBtn" type="button" th:aria-label="#{post.reward}">
+            <span class="reward-icon">♥</span> <span th:text="#{post.reward}">打赏</span>
+          </button>
+          <div class="reward-modal" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" hidden>
+            <div class="reward-mask" data-close aria-hidden="true"></div>
+            <div class="reward-box">
+              <button class="reward-close" type="button" data-close th:aria-label="#{a11y.closeReward}">×</button>
+              <h3 id="rewardTitle" th:text="${theme.config.reward?.title ?: '如果文章对你有帮助'}"></h3>
+              <p th:if="${not #strings.isEmpty(theme.config.reward?.description)}" th:text="${theme.config.reward.description}"></p>
+              <div class="reward-qrs">
+                <figure th:if="${not #strings.isEmpty(theme.config.reward?.wechat)}">
+                  <img th:src="${theme.config.reward.wechat}" th:alt="|#{common.wechat}收款码|" width="130" height="130" loading="lazy" />
+                  <figcaption th:text="#{common.wechat}">微信</figcaption>
+                </figure>
+                <figure th:if="${not #strings.isEmpty(theme.config.reward?.alipay)}">
+                  <img th:src="${theme.config.reward.alipay}" th:alt="|#{common.alipay}收款码|" width="130" height="130" loading="lazy" />
+                  <figcaption th:text="#{common.alipay}">支付宝</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 作者卡片 -->
+        <div class="author-card" th:if="${theme.config.post?.show_author and post.owner != null}">
+          <img class="author-avatar" th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" width="56" height="56" loading="lazy" />
+          <span class="author-avatar author-avatar-fallback" th:unless="${not #strings.isEmpty(post.owner.avatar)}" aria-hidden="true" th:text="${#strings.substring(post.owner.displayName, 0, 1)}"></span>
+          <div class="author-info">
+            <a class="author-name" th:href="@{${post.owner.permalink}}" th:text="${post.owner.displayName}"></a>
+            <p th:if="${not #strings.isEmpty(post.owner.bio)}" th:text="${post.owner.bio}"></p>
+          </div>
+        </div>
+
+        <!-- 上一篇 / 下一篇 -->
+        <nav class="post-nav" th:if="${theme.config.post?.show_prev_next}" th:with="postCursor=${cursor}">
+          <a class="post-nav-item prev" th:if="${postCursor.hasPrevious()}" th:href="@{${postCursor.previous.status.permalink}}">
+            <span th:text="#{post.prev}">← 上一篇</span>
+            <strong th:text="${postCursor.previous.spec.title}"></strong>
+          </a>
+          <a class="post-nav-item next" th:if="${postCursor.hasNext()}" th:href="@{${postCursor.next.status.permalink}}">
+            <span th:text="#{post.next}">下一篇 →</span>
+            <strong th:text="${postCursor.next.spec.title}"></strong>
+          </a>
+        </nav>
+      </article>
+
+      <!-- 侧栏 -->
+      <aside class="post-sidebar" th:if="${hasSidebar}">
+        <details class="toc-widget" id="tocWidget" open data-toc-disclosure th:if="${showToc}">
+          <summary class="toc-title" th:text="#{post.toc}">本文目录</summary>
+          <nav th:aria-label="#{a11y.toc}"><ul class="toc-list" id="tocList"></ul></nav>
+        </details>
+
+        <section class="side-widget" th:if="${not #lists.isEmpty(sidebarRandom)}">
+          <h2 class="side-title" th:text="#{home.random}">随便看看</h2>
+          <ul class="side-list">
+            <th:block th:each="r : ${sidebarRandom}" th:if="${r.metadata.name != post.metadata.name}">
+              <li>
+                <a th:href="@{${r.status.permalink}}">
+                  <span th:text="${r.spec.title}"></span>
+                  <time th:text="${#temporals.format(r.spec.publishTime, 'yyyy-MM-dd')}"></time>
+                </a>
+              </li>
+            </th:block>
+          </ul>
+        </section>
+
+        <section class="side-widget" th:if="${theme.config.sidebar?.show_tags != false and not #lists.isEmpty(post.tags)}">
+          <h2 class="side-title" th:text="#{nav.tags}">标签</h2>
+          <div class="tag-cloud tag-cloud-side">
+            <a
+              class="tag-cloud-item"
+              th:each="tag : ${post.tags}"
+              th:href="@{${tag.status.permalink}}"
+              th:text="${tag.spec.displayName}"
+              th:style="${not #strings.isEmpty(tag.spec.color) ? 'color:' + tag.spec.color + ';border-color:' + tag.spec.color : ''}"
+            ></a>
+          </div>
+        </section>
+
+        <section class="side-widget" th:if="${sideComments != null and not #lists.isEmpty(sideComments.items)}">
+          <h2 class="side-title" th:text="#{comment.latest}">最新评论</h2>
+          <ul class="side-comments">
+            <li th:each="comment : ${sideComments.items}">
+              <div class="side-comment-head">
+                <img
+                  class="side-comment-avatar"
+                  th:if="${comment.owner != null and not #strings.isEmpty(comment.owner.avatar)}"
+                  th:src="${comment.owner.avatar}"
+                  alt=""
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                />
+                <strong th:text="${comment.owner != null ? comment.owner.displayName : #messages.msg('common.anonymous')}"></strong>
+              </div>
+              <p th:text="${#strings.abbreviate(comment.spec.raw, 90)}"></p>
+              <span class="side-comment-meta" th:if="${comment.status.visibleReplyCount > 0}" th:text="#{common.replies(${comment.status.visibleReplyCount})}"></span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 相关文章 -->
+    <section class="section related" th:if="${showRelated and not #lists.isEmpty(relatedBase)}">
+      <div class="container">
+        <header class="section-head"><h2 class="section-title" th:text="#{post.related}">相关文章</h2></header>
+        <div class="post-grid">
+          <th:block th:each="r, iter : ${relatedBase}" th:if="${r.metadata.name != post.metadata.name and iter.index < 3}">
+            <th:block th:replace="~{modules/post-card :: card(post=${r})}" />
+          </th:block>
+        </div>
+      </div>
+    </section>
+
+    <!-- 评论 -->
+    <section class="section comments-section" th:if="${commentEnabled}">
+      <div class="container">
+        <header class="section-head"><h2 class="section-title" th:text="#{post.comments}">评论</h2></header>
+        <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+      </div>
+    </section>
+  </th:block>
+</html>

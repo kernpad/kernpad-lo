@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block
+    th:fragment="head"
+    th:with="
+      siteBase=${#strings.endsWith(site.url, '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : site.url},
+      siteDescription=${not #strings.isEmpty(site.seo?.description) ? site.seo.description : (not #strings.isEmpty(site.subtitle) ? site.subtitle : theme.config.hero?.subtitle)}
+    "
+  >
+    <title th:text="#{categories.title} + ' · ' + ${site.title}"></title>
+    <th:block th:if="${theme.config.seo?.enable_metadata != false}">
+      <link rel="canonical" th:href="${siteBase + site.routes.categoriesUri}" />
+      <meta name="description" th:if="${not #strings.isEmpty(siteDescription)}" th:content="${siteDescription}" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" th:content="#{categories.title} + ' · ' + ${site.title}" />
+      <meta property="og:url" th:content="${siteBase + site.routes.categoriesUri}" />
+    </th:block>
+  </th:block>
+
+  <th:block th:fragment="content" th:with="categoryTree=${categoryFinder.listAsTree()}">
+    <div class="container page-container">
+      <header class="page-header">
+        <p class="page-eyebrow" th:text="#{categories.eyebrow}">Categories</p>
+        <h1 class="page-title" th:text="#{categories.title}">全部分类</h1>
+      </header>
+
+      <div class="categories-grid" th:if="${not #lists.isEmpty(categoryTree)}">
+        <a class="category-card" th:each="cat : ${categoryTree}" th:href="@{${cat.status.permalink}}">
+          <div class="category-card-cover" th:if="${not #strings.isEmpty(cat.spec.cover)}">
+            <img th:src="${cat.spec.cover}" th:alt="${cat.spec.displayName}" loading="lazy" decoding="async" width="640" height="320" />
+          </div>
+          <div class="category-card-cover is-placeholder" th:unless="${not #strings.isEmpty(cat.spec.cover)}" aria-hidden="true"></div>
+          <div class="category-card-body">
+            <h3 th:text="${cat.spec.displayName}"></h3>
+            <p th:if="${not #strings.isEmpty(cat.spec.description)}" th:text="${cat.spec.description}"></p>
+            <span class="cat-count" th:text="#{common.postCount(${cat.postCount})}"></span>
+            <div class="cat-children" th:if="${not #lists.isEmpty(cat.children)}">
+              <a
+                class="cat-child"
+                th:each="child : ${cat.children}"
+                th:href="@{${child.status.permalink}}"
+                th:text="${child.spec.displayName}"
+              ></a>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div class="empty-state" th:if="${#lists.isEmpty(categoryTree)}"><p th:text="#{categories.empty}">还没有分类。</p></div>
+    </div>
+  </th:block>
+</html>

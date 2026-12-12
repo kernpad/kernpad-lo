@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="#{error.title} + ' · ' + ${site.title}"></title>
+    <meta name="robots" content="noindex,nofollow" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      statusCode=${error?.status ?: 500},
+      errorTitle=${#strings.isEmpty(error?.title) ? 'REQUEST FAILED' : error.title},
+      errorDetail=${#strings.isEmpty(error?.detail) ? #messages.msg('error.generic.detail') : error.detail}
+    "
+  >
+    <section class="error-page" th:attr="data-error-type=${error?.type}">
+      <div class="error-code" aria-hidden="true" th:text="${statusCode}">500</div>
+      <p class="error-eyebrow" th:text="${errorTitle}">REQUEST FAILED</p>
+      <h1 th:text="#{error.generic.title}">请求未能完成</h1>
+      <p class="error-description" th:text="${errorDetail}">请求未能完成，请稍后重试，或返回首页继续浏览。</p>
+      <div class="error-actions">
+        <a class="btn btn-primary" th:href="@{/}" th:text="#{error.backHome}">返回首页</a>
+        <a class="btn btn-ghost" th:href="@{${site.routes.archivesUri}}" th:text="#{error.browse}">浏览文章</a>
+      </div>
+      <nav class="error-quick-links" th:aria-label="#{a11y.otherEntries}">
+        <a th:href="@{${site.routes.categoriesUri}}" th:text="#{nav.categories}">文章分类</a>
+        <span aria-hidden="true">·</span>
+        <a th:href="@{${site.routes.tagsUri}}" th:text="#{nav.tags}">标签索引</a>
+      </nav>
+    </section>
+  </th:block>
+</html>

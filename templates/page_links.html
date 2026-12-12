@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="${singlePage.spec.title} + ' · ' + ${site.title}"></title>
+  </th:block>
+
+  <th:block th:fragment="content">
+    <div class="container page-wrap links-page">
+      <header class="page-header">
+        <h1 class="page-title" th:text="${singlePage.spec.title}"></h1>
+      </header>
+      <div class="article-content" th:utext="${singlePage.content.content}"></div>
+    </div>
+  </th:block>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="#{error.404.title} + ' · ' + ${site.title}"></title>
+    <meta name="robots" content="noindex,follow" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      statusCode=${error?.status ?: 404},
+      errorTitle=${#strings.isEmpty(error?.title) ? 'PAGE NOT FOUND' : error.title},
+      errorDetail=${#strings.isEmpty(error?.detail) ? #messages.msg('error.notFound.detail') : error.detail}
+    "
+  >
+    <section class="error-page">
+      <div class="error-code" aria-hidden="true" th:text="${statusCode}">404</div>
+      <p class="error-eyebrow" th:text="${errorTitle}">PAGE NOT FOUND</p>
+      <h1 th:text="#{error.notFound.title}">页面似乎迷失在数字宇宙里</h1>
+      <p class="error-description" th:text="${errorDetail}">
+        你访问的地址可能已失效、被移动，或从未存在。可以返回首页、浏览文章，或通过全站搜索找到需要的内容。
+      </p>
+      <div class="error-actions">
+        <a class="btn btn-primary" th:href="@{/}" th:text="#{error.backHome}">返回首页</a>
+        <a class="btn btn-ghost" th:href="@{${site.routes.archivesUri}}" th:text="#{error.browse}">浏览文章</a>
+        <button
+          class="btn btn-ghost js-search-trigger"
+          th:if="${pluginFinder.available('PluginSearchWidget', '>=1.0.0')}"
+          type="button"
+          aria-haspopup="dialog"
+          th:text="#{error.search}"
+        >搜索全站</button>
+      </div>
+      <nav class="error-quick-links" th:aria-label="#{a11y.otherEntries}">
+        <a th:href="@{${site.routes.categoriesUri}}" th:text="#{nav.categories}">文章分类</a>
+        <span aria-hidden="true">·</span>
+        <a th:href="@{${site.routes.tagsUri}}" th:text="#{nav.tags}">标签索引</a>
+        <th:block th:if="${theme.config.shop?.show_in_nav}">
+          <span aria-hidden="true">·</span>
+          <a th:href="@{/shop/products}" th:text="#{nav.shop}">前往商城</a>
+        </th:block>
+      </nav>
+    </section>
+  </th:block>
+</html>

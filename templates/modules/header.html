@@ -1,0 +1,104 @@
+<header class="site-header" th:fragment="header" xmlns:th="https://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+  <div class="container header-inner">
+    <a class="brand" th:href="@{/}" th:aria-label="#{a11y.backHome}">
+      <img
+        th:if="${not #strings.isEmpty(site.logo)}"
+        class="brand-logo brand-logo-light"
+        th:src="${site.logo}"
+        th:alt="${site.title}"
+        width="28"
+        height="28"
+      />
+      <img
+        th:if="${not #strings.isEmpty(site.logo) and not #strings.isEmpty(theme.config.basic?.dark_logo)}"
+        class="brand-logo brand-logo-dark"
+        th:src="${theme.config.basic.dark_logo}"
+        th:alt="${site.title}"
+        width="28"
+        height="28"
+      />
+      <span class="brand-text" th:text="${theme.config.basic?.logo_text ?: site.title}">kernpad</span>
+      <span class="brand-dot" aria-hidden="true"></span>
+    </a>
+
+    <nav class="site-nav" id="siteNav" th:aria-label="#{a11y.mainNav}" th:with="menu=${menuFinder.getPrimary()}">
+      <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+        <th:block th:replace="~{modules/menu-tree :: tree(menuItems=${menu.menuItems})}" />
+      </th:block>
+      <ul class="menu-tree" th:unless="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+        <li class="menu-item"><a th:href="@{/}" th:text="#{nav.home}">首页</a></li>
+        <li class="menu-item"><a th:href="@{${site.routes.archivesUri}}" th:text="#{nav.archives}">归档</a></li>
+        <li class="menu-item"><a th:href="@{${site.routes.categoriesUri}}" th:text="#{nav.categories}">分类</a></li>
+        <li class="menu-item"><a th:href="@{${site.routes.tagsUri}}" th:text="#{nav.tags}">标签</a></li>
+        <li class="menu-item" th:if="${theme.config.shop?.show_in_nav}"><a th:href="@{/shop/products}" th:text="#{nav.shop}">商城</a></li>
+      </ul>
+      <ul class="menu-tree menu-tree-shop" th:if="${menu != null and not #lists.isEmpty(menu.menuItems) and theme.config.shop?.show_in_nav}">
+        <li class="menu-item"><a th:href="@{/shop/products}" th:text="#{nav.shop}">商城</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <th:block sec:authorize="isAnonymous()">
+        <a class="icon-btn" th:href="@{/login}" th:aria-label="#{nav.login}" th:title="#{nav.login}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>
+          </svg>
+        </a>
+        <a
+          class="btn btn-ghost btn-sm header-signup"
+          th:if="${site.allowRegistration}"
+          th:href="@{/signup}"
+          th:text="#{nav.register}"
+        >注册</a>
+      </th:block>
+      <div class="user-menu" sec:authorize="isAuthenticated()" data-current-user>
+        <button class="icon-btn" id="userMenuToggle" type="button" th:aria-label="#{a11y.userMenu}" th:title="#{header.myAccount}" aria-expanded="false" aria-controls="userMenu" aria-haspopup="true">
+          <img class="user-avatar" data-user-avatar hidden alt="" width="30" height="30" />
+          <svg data-user-fallback viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>
+          </svg>
+        </button>
+        <div class="user-dropdown" id="userMenu" hidden>
+          <div class="user-dropdown-header">
+            <img class="user-avatar user-avatar-large" data-user-avatar hidden alt="" width="40" height="40" />
+            <div class="user-identity">
+              <strong data-user-display th:text="${#authentication.name}"></strong>
+              <span class="user-username" th:text="|@${#authentication.name}|"></span>
+            </div>
+          </div>
+          <a th:href="@{/uc}" th:text="#{nav.account}">个人中心</a>
+          <a th:if="${theme.config.shop?.show_in_nav}" th:href="@{/uc/shop/orders}" th:text="#{header.myOrders}">我的订单</a>
+          <a th:if="${theme.config.shop?.show_in_nav}" th:href="@{/uc/shop/subscriptions}" th:text="#{header.mySubscriptions}">我的订阅</a>
+          <a sec:authorize="hasRole('super-role')" th:href="@{/console}" th:text="#{nav.console}">管理后台</a>
+          <a class="user-logout" th:href="@{/logout}" th:text="#{nav.logout}">退出登录</a>
+        </div>
+      </div>
+      <button
+        class="icon-btn js-search-trigger"
+        th:if="${pluginFinder.available('PluginSearchWidget', '>=1.0.0')}"
+        type="button"
+        th:aria-label="#{a11y.search}"
+        aria-haspopup="dialog"
+        th:title="#{a11y.searchTitle}"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
+        </svg>
+      </button>
+      <a class="icon-btn header-cart" data-cart-link th:if="${theme.config.shop?.show_in_nav}" th:href="@{/shop/cart}" th:aria-label="#{a11y.cart}" th:title="#{header.cart}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1"></circle><circle cx="19" cy="20" r="1"></circle>
+          <path d="M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"></path>
+        </svg>
+        <span class="cart-count" data-cart-count hidden aria-hidden="true"></span>
+      </a>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" th:aria-label="#{a11y.themeToggle}">
+        <span class="icon-moon">☾</span>
+        <span class="icon-sun">☀</span>
+      </button>
+    </div>
+    <button class="nav-toggle" id="navToggle" type="button" th:aria-label="#{a11y.navToggle}" aria-controls="siteNav" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,85 @@
+<th:block xmlns:th="https://www.thymeleaf.org">
+  <aside
+    class="docs-sidebar"
+    th:fragment="sidebar(currentCategory,currentPost,docPosts)"
+    th:with="docs=${docPosts != null ? docPosts : postFinder.list({page:1, size:100, categoryName: currentCategory.metadata.name, sort: {'spec.priority,desc', 'spec.publishTime,asc', 'metadata.name,asc'}})}"
+  >
+    <div class="docs-sidebar-inner">
+      <p class="docs-sidebar-kicker">DOCUMENTATION</p>
+      <details class="docs-nav-details" open data-docs-disclosure>
+        <summary class="docs-sidebar-summary" th:text="#{docs.nav}">文档导航</summary>
+        <div class="docs-search">
+          <label class="docs-filter">
+            <span class="sr-only" th:text="#{a11y.filterDocs}">按标题或摘要筛选文档</span>
+            <input type="search" th:placeholder="#{docs.filterPlaceholder}" autocomplete="off" data-doc-filter />
+          </label>
+          <button
+            class="docs-full-search js-search-trigger"
+            th:if="${pluginFinder.available('PluginSearchWidget')}"
+            type="button"
+            aria-haspopup="dialog"
+            th:title="#{a11y.search}"
+            th:text="#{docs.fullSearch}"
+          >全文搜索</button>
+        </div>
+        <nav class="docs-nav" th:aria-label="#{a11y.docNav}" data-doc-nav>
+          <ul class="docs-category-list" th:with="docTree=${categoryFinder.listAsTree()}">
+            <th:block th:each="root : ${docTree}" th:if="${root.metadata.name == theme.config.docs.category}">
+              <li data-doc-nav-item>
+                <a
+                  th:href="@{${root.status.permalink}}"
+                  th:text="${root.spec.displayName}"
+                  th:classappend="${currentCategory != null and root.metadata.name == currentCategory.metadata.name} ? 'active'"
+                  th:attr="aria-current=${currentCategory != null and root.metadata.name == currentCategory.metadata.name ? 'page' : null}"
+                ></a>
+                <ul class="docs-category-children" th:if="${not #lists.isEmpty(root.children)}">
+                  <th:block th:replace="~{modules/docs-sidebar :: categoryNodes(nodes=${root.children}, currentCategory=${currentCategory})}" />
+                </ul>
+              </li>
+            </th:block>
+          </ul>
+
+          <div class="docs-post-group" th:if="${currentCategory != null}">
+            <h2 class="docs-post-group-title" th:text="${currentCategory.spec.displayName}"></h2>
+            <ul class="docs-index" th:if="${docs != null and not #lists.isEmpty(docs.items)}">
+              <li
+                th:each="p : ${docs.items}"
+                th:attr="data-search-text=${p.spec.title + ' ' + (p.status.excerpt ?: '')}"
+                data-doc-nav-item
+              >
+                <a
+                  th:href="@{${p.status.permalink}}"
+                  th:text="${p.spec.title}"
+                  th:classappend="${currentPost != null and p.metadata.name == currentPost.metadata.name} ? 'active'"
+                  th:attr="aria-current=${currentPost != null and p.metadata.name == currentPost.metadata.name ? 'page' : null}"
+                ></a>
+              </li>
+            </ul>
+            <p class="docs-empty" th:if="${docs == null or #lists.isEmpty(docs.items)}" th:text="#{docs.empty}">暂无文档</p>
+          </div>
+          <p class="docs-filter-empty" data-doc-filter-empty hidden th:text="#{docs.filterEmpty}">没有匹配的文档</p>
+        </nav>
+      </details>
+      <th:block th:if="${currentPost != null}">
+        <details class="docs-toc-details" open data-toc-disclosure>
+          <summary class="docs-sidebar-summary" th:text="#{docs.toc}">本文目录</summary>
+          <nav th:aria-label="#{a11y.toc}"><ul class="toc-list" id="tocList"></ul></nav>
+        </details>
+      </th:block>
+    </div>
+  </aside>
+
+  <th:block th:fragment="categoryNodes(nodes,currentCategory)">
+    <li th:each="node : ${nodes}" data-doc-nav-item>
+      <a
+        th:href="@{${node.status.permalink}}"
+        th:text="${node.spec.displayName}"
+        th:classappend="${currentCategory != null and node.metadata.name == currentCategory.metadata.name} ? 'active'"
+        th:attr="aria-current=${currentCategory != null and node.metadata.name == currentCategory.metadata.name ? 'page' : null}"
+      ></a>
+      <ul class="docs-category-children" th:if="${not #lists.isEmpty(node.children)}">
+        <th:block th:replace="~{modules/docs-sidebar :: categoryNodes(nodes=${node.children}, currentCategory=${currentCategory})}" />
+      </ul>
+    </li>
+  </th:block>
+</th:block>

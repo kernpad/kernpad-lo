@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="#{error.4xx.title} + ' · ' + ${site.title}"></title>
+    <meta name="robots" content="noindex,follow" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="
+      statusCode=${error?.status ?: 400},
+      errorTitle=${#strings.isEmpty(error?.title) ? 'BAD REQUEST' : error.title},
+      errorDetail=${#strings.isEmpty(error?.detail) ? #messages.msg('error.4xx.detail') : error.detail}
+    "
+  >
+    <section class="error-page">
+      <div class="error-code" aria-hidden="true" th:text="${statusCode}">400</div>
+      <p class="error-eyebrow" th:text="${errorTitle}">BAD REQUEST</p>
+      <h1 th:text="#{error.4xx.heading}">这个请求没能通过校验</h1>
+      <p class="error-description" th:text="${errorDetail}">请求无法被处理，请检查链接是否完整，或返回首页重新开始。</p>
+      <div class="error-actions">
+        <a class="btn btn-primary" th:href="@{/}" th:text="#{error.backHome}">返回首页</a>
+        <a class="btn btn-ghost" th:href="@{${site.routes.archivesUri}}" th:text="#{error.browse}">浏览文章</a>
+      </div>
+      <nav class="error-quick-links" th:aria-label="#{a11y.otherEntries}">
+        <a th:href="@{${site.routes.categoriesUri}}" th:text="#{nav.categories}">文章分类</a>
+        <span aria-hidden="true">·</span>
+        <a th:href="@{${site.routes.tagsUri}}" th:text="#{nav.tags}">标签索引</a>
+      </nav>
+    </section>
+  </th:block>
+</html>

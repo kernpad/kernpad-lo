@@ -1,0 +1,61 @@
+<!doctype html>
+<html
+  lang="zh-CN"
+  th:lang="${#locale.toLanguageTag}"
+  xmlns:th="https://www.thymeleaf.org"
+  th:attr="data-color-default=${theme.config.color?.color_scheme ?: 'dark'},data-color-scheme=${theme.config.color?.color_scheme == 'light' ? 'light' : 'dark'}"
+  th:fragment="layout (title, head, body)"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2" />
+    <title th:text="${title}"></title>
+    <th:block th:if="${head != null}">
+      <th:block th:replace="${head}" />
+    </th:block>
+    <th:block th:replace="~{gateway_fragments/common :: basicStaticResources}" />
+    <link
+      rel="stylesheet"
+      th:href="@{/assets/css/style.css?v={version}(version=${theme.spec.version})}"
+    />
+    <script>
+      (function () {
+        try {
+          var def = document.documentElement.getAttribute('data-color-default') || 'dark';
+          var saved = localStorage.getItem('kp-theme');
+          var scheme = saved || def;
+          if (scheme === 'system') {
+            scheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', scheme);
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="auth-body">
+    <div class="auth-shell">
+      <header class="auth-brand">
+        <a class="brand" th:href="@{/}" th:aria-label="#{a11y.backHome}">
+          <img
+            th:if="${site != null and not #strings.isEmpty(site.logo)}"
+            class="brand-logo"
+            th:src="${site.logo}"
+            th:alt="${site != null ? site.title : 'kernpad'}"
+            width="28"
+            height="28"
+          />
+          <span class="brand-text" th:text="${theme.config.basic?.logo_text ?: (site != null ? site.title : 'kernpad')}">kernpad</span>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </a>
+      </header>
+      <main class="auth-main" id="main">
+        <th:block th:replace="${body}" />
+      </main>
+      <footer class="auth-footer">
+        <a th:href="@{/}" th:text="#{a11y.backHome}">返回首页</a>
+      </footer>
+    </div>
+  </body>
+</html>

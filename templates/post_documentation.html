@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}"
+>
+  <th:block th:fragment="head">
+    <title th:text="|${post.spec.title} · #{docs.eyebrow} · ${site.title}|"></title>
+    <th:block th:replace="~{modules/seo :: meta}" />
+  </th:block>
+
+  <th:block
+    th:fragment="content"
+    th:with="currentDocCategory=${not #lists.isEmpty(post.categories) ? post.categories[0] : categoryFinder.getByName(theme.config.docs.category)}"
+  >
+    <th:block th:with="docPosts=${postFinder.list({page:1, size:100, categoryName: currentDocCategory.metadata.name, sort: {'spec.priority,desc', 'spec.publishTime,asc', 'metadata.name,asc'}})}">
+      <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+      <div class="container docs-layout">
+        <th:block th:replace="~{modules/docs-sidebar :: sidebar(currentCategory=${currentDocCategory}, currentPost=${post}, docPosts=${docPosts})}" />
+
+        <article class="post-detail docs-article">
+          <nav class="breadcrumb" th:aria-label="#{a11y.breadcrumb}">
+            <a th:href="@{/}" th:text="#{nav.home}">首页</a><span aria-hidden="true">/</span>
+            <a th:href="@{${currentDocCategory.status.permalink}}" th:text="${currentDocCategory.spec.displayName}"></a>
+            <span aria-hidden="true">/</span><span aria-current="page" th:text="${post.spec.title}"></span>
+          </nav>
+          <header class="post-header">
+            <p class="page-eyebrow" th:text="#{docs.eyebrow}">文档</p>
+            <h1 class="post-title" th:text="${post.spec.title}"></h1>
+            <div class="post-meta">
+              <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
+              <span class="dot" th:if="${post.stats != null}">·</span>
+              <span th:if="${post.stats != null}" th:text="#{common.readCount(${post.stats.visit})}"></span>
+              <span class="dot">·</span><span data-word-count th:text="#{post.wordLoading}">统计字数中</span>
+              <span class="dot">·</span><span data-reading-time th:text="#{post.readingLoading}">估算阅读时间</span>
+            </div>
+          </header>
+          <div class="article-content" th:utext="${post.content.content}"></div>
+
+          <div class="post-tags" th:if="${not #lists.isEmpty(post.tags)}">
+            <a class="tag-chip" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" th:text="'# ' + ${tag.spec.displayName}"></a>
+          </div>
+
+          <div class="post-share" th:aria-label="#{a11y.sharePost}">
+            <span th:text="#{post.shareDoc}">分享这篇文档</span>
+            <div class="post-share-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-share-post th:text="#{common.share}">分享</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-copy-link th:text="#{common.copyLink}">复制链接</button>
+            </div>
+            <span class="share-feedback" role="status" aria-live="polite"></span>
+          </div>
+
+          <nav class="doc-prev-next" th:aria-label="#{a11y.adjacentDocs}" th:if="${docPosts != null and not #lists.isEmpty(docPosts.items)}">
+            <th:block th:each="p,iterStat : ${docPosts.items}" th:if="${p.metadata.name == post.metadata.name}">
+              <a
+                class="doc-nav-item doc-nav-prev"
+                th:if="${iterStat.index > 0}"
+                th:href="@{${docPosts.items[iterStat.index - 1].status.permalink}}"
+              >
+                <span th:text="#{post.prev}">← 上一篇</span><strong th:text="${docPosts.items[iterStat.index - 1].spec.title}"></strong>
+              </a>
+              <a
+                class="doc-nav-item doc-nav-next"
+                th:if="${iterStat.index + 1 < iterStat.size}"
+                th:href="@{${docPosts.items[iterStat.index + 1].status.permalink}}"
+              >
+                <span th:text="#{post.next}">下一篇 →</span><strong th:text="${docPosts.items[iterStat.index + 1].spec.title}"></strong>
+              </a>
+            </th:block>
+          </nav>
+        </article>
+      </div>
+
+      <section class="section comments-section" th:if="${haloCommentEnabled and (post.spec.allowComment == null or post.spec.allowComment)}">
+        <div class="container">
+          <header class="section-head"><h2 class="section-title" th:text="#{post.comments}">评论</h2></header>
+          <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+        </div>
+      </section>
+    </th:block>
+  </th:block>
+</html>
