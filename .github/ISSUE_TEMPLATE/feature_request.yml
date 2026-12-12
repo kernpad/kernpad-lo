@@ -1,0 +1,33 @@
+name: Feature request / 功能建议
+description: Suggest an improvement / 提议一项改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the user problem before the solution. English and Chinese are both welcome.
+        请先说明要解决的问题，再描述方案；可使用英文或中文。
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / 要解决的问题
+      description: What cannot be done well with the current theme? / 当前主题在哪些方面无法满足需求？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / 建议方案
+      description: Include affected settings, templates, or routes / 可包含受影响的设置、模板或路由
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 已考虑的替代方案
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context / 补充信息
+      description: Add examples, mockups, or links; remove private data / 可添加示例、原型或链接，并移除隐私数据
