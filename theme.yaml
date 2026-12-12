@@ -9,6 +9,7 @@ spec:
     website: "https://cxsl.top"
   description: 暗色科技感综合主题：博客、作品集、文档、全站搜索、SEO 与无障碍体验，支持 Halo 商城版 2.27。
   homepage: "https://cxsl.top"
+  repo: "https://github.com/kernpad/kernpad-lo"
   settingName: "kernpad-lo-setting"
   configMapName: "kernpad-lo-configMap"
   customTemplates:

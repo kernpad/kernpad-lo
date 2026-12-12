@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/kernpad/kernpad-lo/security/advisories/new
+    about: Report undisclosed vulnerabilities privately / 请私下报告尚未公开的安全漏洞

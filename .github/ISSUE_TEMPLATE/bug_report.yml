@@ -1,0 +1,67 @@
+name: Bug report / 问题报告
+description: Report a reproducible theme problem / 报告可复现的主题问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting the problem. Please provide English or Chinese details.
+        感谢你报告问题，可使用英文或中文填写。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / 发生了什么？
+      description: Describe the actual behavior and where it occurs / 描述实际表现及出现位置
+      placeholder: The mobile navigation does not open on the archives page...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps / 复现步骤
+      description: List the minimum steps and affected URL / 提供最小复现步骤和相关 URL
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / 预期表现
+    validations:
+      required: true
+  - type: input
+    id: halo-version
+    attributes:
+      label: Halo version / Halo 版本
+      placeholder: "2.26.0"
+    validations:
+      required: true
+  - type: input
+    id: theme-version
+    attributes:
+      label: Theme version / 主题版本
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device / 浏览器和设备
+      placeholder: Chrome 131 on Android, Safari on macOS...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots / 日志和截图
+      description: Add relevant console/server errors or screenshots; remove secrets / 添加相关错误或截图，并移除敏感信息
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmation / 确认事项
+      options:
+        - label: I searched existing issues and removed credentials/private data / 已搜索已有 Issue，并移除凭据和隐私数据
+          required: true
